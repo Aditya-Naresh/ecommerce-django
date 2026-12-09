@@ -32,7 +32,6 @@ SITE_URL = env("SITE_URL", default="http://127.0.0.1:8000").rstrip("/")
 USE_CLOUDINARY = bool(env("CLOUDINARY_CLOUD_NAME", default=""))
 
 INSTALLED_APPS = [
-    *(["cloudinary_storage"] if USE_CLOUDINARY else []),
     "cloudinary",
     "django.contrib.admin",
     "django.contrib.auth",
