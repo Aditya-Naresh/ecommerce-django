@@ -191,6 +191,18 @@ cloudinary.config(
     secure=True,
 )
 
+# Production safety net: on hosts with a throw-away disk (Render, Heroku...) uploads must
+# go to Cloudinary, so refuse to start without credentials when REQUIRE_CLOUDINARY is set.
+if env.bool("REQUIRE_CLOUDINARY", default=False) and not (
+    USE_CLOUDINARY and CLOUDINARY_STORAGE["API_KEY"] and CLOUDINARY_STORAGE["API_SECRET"]
+):
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured(
+        "REQUIRE_CLOUDINARY is set but CLOUDINARY_CLOUD_NAME / CLOUDINARY_API_KEY / "
+        "CLOUDINARY_API_SECRET are not all provided."
+    )
+
 # E-mail: SMTP when EMAIL_HOST is set, printed to the console otherwise.
 EMAIL_HOST = env("EMAIL_HOST", default="")
 EMAIL_BACKEND = (
@@ -216,6 +228,10 @@ if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE", default=True)
     CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE", default=True)
+    # Opt-in so plain-HTTP tests and health checks keep working; turn both on behind HTTPS.
+    SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=False)
+    SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=0)
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
 
 from django.contrib.messages import constants as message_constants  # noqa: E402
 
