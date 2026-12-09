@@ -9,9 +9,9 @@
 
 import os
 import random
-import urllib.request
 from decimal import Decimal
 
+import requests
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -53,9 +53,9 @@ class Command(BaseCommand):
         parser.add_argument("--skip-users", action="store_true", help="Do not create the demo admin/customer logins.")
 
     def fetch_image(self, photo_id):
-        request = urllib.request.Request(_UNSPLASH.format(photo_id), headers={"User-Agent": "seed-demo/1.0"})
-        with urllib.request.urlopen(request, timeout=30) as response:
-            return response.read()
+        response = requests.get(_UNSPLASH.format(photo_id), headers={"User-Agent": "seed-demo/1.0"}, timeout=30)
+        response.raise_for_status()
+        return response.content
 
     def attach_images(self):
         """Give each product without a photo one picture for its category (uploaded to Cloudinary if configured)."""
