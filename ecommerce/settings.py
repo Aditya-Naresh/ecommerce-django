@@ -213,13 +213,17 @@ if env.bool("REQUIRE_CLOUDINARY", default=False) and not (
         "CLOUDINARY_API_SECRET are not all provided."
     )
 
-# E-mail: SMTP when EMAIL_HOST is set, printed to the console otherwise.
+# E-mail: Brevo's HTTPS API when BREVO_API_KEY is set (needed on hosts that block SMTP,
+# such as Render's free plan), SMTP when EMAIL_HOST is set, printed to the console otherwise.
 EMAIL_HOST = env("EMAIL_HOST", default="")
-EMAIL_BACKEND = (
-    "django.core.mail.backends.smtp.EmailBackend"
-    if EMAIL_HOST
-    else "django.core.mail.backends.console.EmailBackend"
-)
+BREVO_API_KEY = env("BREVO_API_KEY", default="")
+if BREVO_API_KEY:
+    EMAIL_BACKEND = "core.email_backend.BrevoEmailBackend"
+elif EMAIL_HOST:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+EMAIL_TIMEOUT = 10  # never let a blocked mail server hang a request
 EMAIL_PORT = env("EMAIL_PORT")
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")

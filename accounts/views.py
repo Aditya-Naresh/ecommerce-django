@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib import auth, messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
@@ -25,6 +27,8 @@ from .forms import (
 )
 from .models import Account, UserProfile
 
+logger = logging.getLogger(__name__)
+
 RESET_SESSION_KEY = "reset_password_uid"
 REFERRAL_SESSION_KEY = "ref_code"
 
@@ -38,9 +42,18 @@ def register(request, ref_code=None):
     form = RegistrationForm(request.POST or None)
     if form.is_valid():
         user = form.register(referral_code=request.session.pop(REFERRAL_SESSION_KEY, None))
-        user.send_activation_email()
         ActivityLog.record(ActivityLog.REGISTER, request=request, user=user)
-        messages.success(request, "We have sent you an e-mail. Please verify your address to log in.")
+        try:
+            user.send_activation_email()
+        except Exception:
+            logger.exception("Could not send the activation e-mail to %s", user.email)
+            messages.warning(
+                request,
+                "Your account was created but we could not send the verification e-mail. "
+                "Log in with your password to request a new one.",
+            )
+        else:
+            messages.success(request, "We have sent you an e-mail. Please verify your address to log in.")
         return redirect(f"{reverse('login')}?command=verification&email={user.email}")
     return render(request, "accounts/register.html", {"form": form})
 
