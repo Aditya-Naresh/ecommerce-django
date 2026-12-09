@@ -115,6 +115,20 @@ Business rules live on models, managers and forms; views only handle HTTP.
 
 ## Deployment
 
+### Render (free plan)
+
+1. Create a **Web Service** from this repo (or use `render.yaml` as a Blueprint) with
+   build command `bash build.sh` and start command `gunicorn ecommerce.wsgi`. Render's default
+   start command (`gunicorn app:app`) does not work for this project.
+2. Set the environment variables listed in `render.yaml`: `DATABASE_URL` (Postgres),
+   `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` / `SITE_URL` (your `https://...onrender.com`
+   address), the three `CLOUDINARY_*` values, SMTP and PayPal credentials.
+3. Uploaded images are stored in Cloudinary. `REQUIRE_CLOUDINARY=True` makes the app refuse
+   to start without Cloudinary credentials, because Render's disk is wiped on every deploy.
+4. Free instances sleep after 15 minutes without traffic; the first request then takes ~50 s.
+
+### Any other host
+
 Set `DEBUG=False`, `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`,
 `SITE_URL`, `DATABASE_URL`, Cloudinary, SMTP and PayPal variables (see
 `.env.example`), then `python manage.py collectstatic` and run
