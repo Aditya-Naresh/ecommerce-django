@@ -1,91 +1,99 @@
-$(document).ready(function () {
+/* Product page: gallery, color/size picker, add-to-cart. */
+(function () {
+  const variations = JSON.parse(document.getElementById("variation-data").textContent);
+  const main = document.getElementById("gallery-main");
+  const thumbs = document.querySelectorAll(".gallery-thumbs img");
+  const sizesBox = document.querySelector("[data-sizes]");
+  const priceEl = document.querySelector("[data-price]");
+  const originalEl = document.querySelector("[data-original-price]");
+  const stockEl = document.querySelector("[data-stock]");
+  const colorNameEl = document.querySelector("[data-color-name]");
+  const addBtn = document.getElementById("add-to-cart");
+  const badge = document.querySelector("[data-cart-count]");
+  let color = null;
+  let current = null;
 
-  $('.p_img').ezPlus()
-    $('.p_img').addClass('hidden')
-    $('.p_img').first().removeClass('hidden').addClass('focused')
-    $(".thumbnail").on('click', function(e){
-    e.preventDefault()
-    var _img = $(this).data('image')
-    $(".p_img").addClass('hidden')
-    $("#image-" + _img).removeClass('hidden').addClass('focused')
-  })
-// --------------------------------------------------------------------------
-
-  // Product Variation
-  $(".choose-size").hide();
-
-
-  $(".choose-color").on('click', function(){
-    $(".choose-color").removeClass('focused')
-    $(this).addClass('focused')
-    $('.p_img').addClass('hidden')
-    var _color = $(this).attr('data-color')
-    var _img = $(this).attr('data-image')
-    $("#image-" + _img).removeClass('hidden').addClass('focused')
-    $(".choose-size").removeClass('active')
-    $(".choose-size").hide()
-
-    $(".color-"+ _color).show()
-    $(".color-"+ _color).first().addClass('active')
-    var _price = $(".color-"+_color).first().attr('data-price')
-    $(".product-price").text(_price)
-
-
-  })
-
-  
-  var _color = $(".choose-color").first().attr('data-color')
-  $(".color-"+_color).show()
-  $(".choose-color").first().addClass('focused')
-  $(".color-"+ _color).first().addClass('active')
-  var _price = $(".active").attr('data-price')
-  $(".product-price").text(_price)
-
-  
-
-  $(".choose-size").on('click', function(){
-    $(".choose-size").removeClass('active')
-    $(this).addClass('active')
-    var _price=$(this).attr('data-price')
-    $(".product-price").text(_price)
-  })
-
-
-  // -------------------------------------------------
-  // Add to cart Button:
-  $("#addToCartBtn").on('click', function(){
-    var _vm = $(this)
-    var _qty = 1
-    var _productID = $(".product-id").val()
-    var _productName = $(".product-name").val()
-    var _productPrice = $(".product-price").text()
-    var _color = $(".active").data('color')
-    var _size = $(".active").data('size')
-    console.log(_color);
-    // Ajax
-    $.ajax({
-      url: '/cart/add_cart/'+_productID + '/',
-      data:{
-        'id': _productID,
-        'qty': _qty,
-        'name': _productName,
-        'price': _productPrice,
-        'color': _color,
-        'size': _size
-      },
-      dataType: 'json',
-      beforeSend: function(){
-          _vm.attr('disabled', true)
-      },
-      success: function(res){
-          console.log(res.bool);
-          _vm.attr('disabled', false)
-          window.location.reload()
-      }
+  function showImage(src) {
+    const img = main.querySelector("img");
+    if (img && src) img.src = src;
+    thumbs.forEach((t) => t.classList.toggle("active", t.dataset.src === src));
+  }
+  thumbs.forEach((t) => t.addEventListener("click", () => showImage(t.dataset.src)));
+  main.addEventListener("click", () => main.classList.toggle("zoomed"));
+  main.addEventListener("mousemove", (e) => {
+    const img = main.querySelector("img");
+    if (!img || !main.classList.contains("zoomed")) return;
+    const r = main.getBoundingClientRect();
+    img.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
   });
-    // Ajax end
-  })
 
-  
-}) // Document Ready end
-   
+  function select(variation) {
+    current = variation;
+    sizesBox.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b._variation === variation));
+    if (!variation) return;
+    priceEl.textContent = "$" + variation.price;
+    originalEl.textContent = variation.original_price ? "$" + variation.original_price : "";
+    const out = variation.stock < 1;
+    stockEl.textContent = out ? "Out of stock" : variation.stock <= 5 ? `Only ${variation.stock} left` : "In stock";
+    stockEl.className = "small mb-3 " + (out ? "text-danger" : "text-success");
+    if (addBtn) addBtn.disabled = out;
+    if (variation.image_id) {
+      const thumb = document.querySelector(`.gallery-thumbs img[data-image-id="${variation.image_id}"]`);
+      if (thumb) showImage(thumb.dataset.src);
+    }
+  }
+
+  function chooseColor(colorId) {
+    color = colorId;
+    document.querySelectorAll(".color-swatch").forEach((s) => {
+      const on = Number(s.dataset.color) === colorId;
+      s.classList.toggle("active", on);
+      if (on && colorNameEl) colorNameEl.textContent = s.dataset.name;
+    });
+    sizesBox.innerHTML = "";
+    const options = variations.filter((v) => v.color === colorId);
+    options.forEach((v) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn btn-outline-secondary btn-sm size-btn";
+      b.textContent = v.size_name || "One size";
+      b.disabled = v.stock < 1;
+      b._variation = v;
+      b.addEventListener("click", () => select(v));
+      sizesBox.appendChild(b);
+    });
+    select(options.find((v) => v.stock > 0) || options[0] || null);
+  }
+
+  document.querySelectorAll(".color-swatch").forEach((s) =>
+    s.addEventListener("click", () => chooseColor(Number(s.dataset.color)))
+  );
+  if (variations.length) {
+    const first = variations.find((v) => v.stock > 0) || variations[0];
+    chooseColor(first.color);
+  }
+
+  if (addBtn) {
+    addBtn.addEventListener("click", async () => {
+      if (!current) return;
+      addBtn.disabled = true;
+      const body = new URLSearchParams({ color: current.color ?? "", size: current.size ?? "" });
+      try {
+        const res = await fetch(addBtn.dataset.url, {
+          method: "POST",
+          headers: { "X-CSRFToken": window.csrfToken(), "Content-Type": "application/x-www-form-urlencoded" },
+          body,
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not add to cart");
+        addBtn.innerHTML = '<i class="fa-solid fa-check"></i> Added';
+        if (badge) badge.textContent = Number(badge.textContent) + 1;
+        setTimeout(() => (addBtn.innerHTML = '<i class="fa-solid fa-cart-plus"></i> Add to cart'), 1500);
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        addBtn.disabled = current && current.stock < 1;
+      }
+    });
+  }
+})();

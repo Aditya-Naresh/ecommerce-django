@@ -1,68 +1,60 @@
 {% extends "base.html" %}
-{% load static %}
+{% block content %}
+<div class="container-fluid">
+  <div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
+    <a href="{% url 'download_sales_report' %}?start_date={{ start_date }}&end_date={{ end_date }}" class="btn btn-sm btn-primary shadow-sm mt-2 mt-sm-0">
+      <i class="fas fa-download fa-sm text-white-50"></i> Download sales report (CSV)
+    </a>
+  </div>
 
-    {% block content %}
- 
-                            
-    <div class="container">
-        <div class="col-md-9">
+  <div class="row">
+    <div class="col-xl-4 col-md-6 mb-4">
+      <div class="card border-left-primary shadow h-100 py-2"><div class="card-body">
+        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Revenue ({{ start_date }} → {{ end_date }})</div>
+        <div class="h5 mb-0 font-weight-bold text-gray-800">${{ revenue|floatformat:2 }}</div>
+      </div></div>
+    </div>
+    <div class="col-xl-4 col-md-6 mb-4">
+      <div class="card border-left-success shadow h-100 py-2"><div class="card-body">
+        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Orders in range</div>
+        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ orders.count }}</div>
+      </div></div>
+    </div>
+    <div class="col-xl-4 col-md-12 mb-4">
+      <div class="card border-left-warning shadow h-100 py-2"><div class="card-body">
+        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">New orders awaiting shipment</div>
+        <div class="h5 mb-0 font-weight-bold text-gray-800"><a href="{% url 'new_orders' %}">{{ new_orders_count }}</a> · {{ customer_count }} customers</div>
+      </div></div>
+    </div>
+  </div>
 
-          <h1>Sales Report</h1>
-          <form method="GET" action="">
-              <label for="start_date">Start Date:</label>
-              <input type="date" id="start_date" name="start_date" class="form-control">
-              <label for="end_date">End Date:</label>
-              <input type="date" id="end_date" name="end_date" class="form-control">
-              <input type="submit" value="Get Sales Data" class="form-control mt-4 btn btn-outline-primary">
-          </form>
-       
-            
-            <div>
-                <canvas id="myChart"></canvas>
-            </div>
-        </div>
-        <form action="{% url 'download_sales_report' %}">
-          <input type="hidden" value="{{start_date}}" name="start_date" >
-          <input type="hidden" value="{{end_date}}" name="end_date" >
-          <button class="btn btn-primary" >Download Sales Report</button>   
-        </form>
-    </div>                      
-           
+  <div class="card shadow mb-4">
+    <div class="card-header py-3">
+      <form method="get" class="form-row align-items-end">
+        <div class="col-sm-4 mb-2"><label for="start_date" class="small mb-1">Start date</label>
+          <input type="date" id="start_date" name="start_date" value="{{ start_date }}" class="form-control"></div>
+        <div class="col-sm-4 mb-2"><label for="end_date" class="small mb-1">End date</label>
+          <input type="date" id="end_date" name="end_date" value="{{ end_date }}" class="form-control"></div>
+        <div class="col-sm-4 mb-2"><button class="btn btn-outline-primary btn-block">Show sales</button></div>
+      </form>
+    </div>
+    <div class="card-body"><div style="position: relative; height: 340px;"><canvas id="salesChart"></canvas></div></div>
+  </div>
+</div>
+{{ sales|json_script:"sales-data" }}
+{% endblock content %}
 
-    <script>
-      const ctx = document.getElementById('myChart');
-     
-      // Parse the sales_json string to a JavaScript object
-      const sales = JSON.parse('{{ sales|escapejs }}');
-     
-      new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: sales.map(sale => sale.date),
-          datasets: [{
-            label: 'Total Revenue by Date',
-            data: sales.map(sale => sale.total_revenue),
-            borderWidth: 1,
-          }],
-        },
-        options: {
-          scales: {
-            y: {
-              beginAtZero: true
-            },
-            x: {
-              type: 'category',
-              time: {
-                unit: 'day',
-                displayFormats: {
-                  day: 'MMM D, YYYY'
-                }
-              }
-            }
-          }
-        }
-      });
-     </script>
-     
-                
-    {% endblock content %}
+{% block scripts %}
+<script>
+  const sales = JSON.parse(JSON.parse(document.getElementById('sales-data').textContent));
+  new Chart(document.getElementById('salesChart'), {
+    type: 'bar',
+    data: {
+      labels: sales.map(s => s.date),
+      datasets: [{ label: 'Revenue by day', data: sales.map(s => Number(s.total_revenue)), backgroundColor: '#4e73df' }],
+    },
+    options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true } } },
+  });
+</script>
+{% endblock %}

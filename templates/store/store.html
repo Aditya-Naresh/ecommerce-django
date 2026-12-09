@@ -1,121 +1,108 @@
 {% extends "home/base.html" %}
-{% load static %}
+{% block title %}{{ heading }}{% endblock %}
 {% block content %}
+<section class="container py-4">
+  <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+    <h1 class="h3 page-title mb-0">{{ heading }}</h1>
+    <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#filters" aria-controls="filters">
+      <i class="fa-solid fa-sliders"></i> Filters
+    </button>
+  </div>
 
-<!-- ========================= SECTION PAGETOP ========================= -->
-<section class="section-pagetop bg">
-    <div class="container">
-        {% if 'search' in request.path %}
-        <h2 class="title-page"> Search Results</h2>
-        {% else %}
-        <h2 class="title-page">Our Store</h2>
-        {% endif %}
-        
-    </div> <!-- container //  -->
-    </section>
-    <!-- ========================= SECTION INTRO END// ========================= -->
-<!-- ========================= SECTION CONTENT ========================= -->
-<section class="section-content padding-y">
-    <div class="container">
-    
-    <div class="row">
-        <aside class="col-md-3">
-            
-    <div class="card">
-        {% include "includes/filters.html" %}
-    </div> <!-- card.// -->
-    
-        </aside> <!-- col.// -->
-        <main class="col-md-9">
-    
-    <header class="border-bottom mb-4 pb-3">
-            <div class="form-inline">
-                <span class="mr-md-auto">{{product_count}} Items found </span>
-                
-            </div>
-    </header><!-- sect-heading -->
-    
-    <div class="row" id="filteredProducts">
-        <p class="ajaxLoader">Loading......</p>
-        {% if products %}
-        {% for product in products %}
-        <div class="col-md-4">
-            <figure class="card card-product-grid">
-                <div class="img-wrap"> 
-                    <a href="{{product.get_url}}"> 
-                        
-                        <img src="{{product.image.url}}">
-                    </a>
-                    
-                </div> <!-- img-wrap.// -->
-                <figcaption class="info-wrap">
-                    <div class="fix-height">
-                        <a href="{{product.get_url}}" class="title"> {{product.product_name}} </a>
-                        <div class="price-wrap mt-2">
-                            {% comment %} <span class="price">${{product.calculate_discounted_price}}</span>
-                            {% if product.price != product.calculate_discounted_price %}
-                            <span class="ml-3 text-danger"><b><del> ${{product.price}} </del></b></span>
-                            {% endif %} {% endcomment %}
-                        </div> <!-- price-wrap.// -->
-                        <div class="rating-star">
-                            <span>
-                              <i class="fa fa-star{% if product.averageReview < 0.5 %}-o{% elif single_product.averageReview < 1 and single_product.averageReview >= 0.5 %}-half-o{% endif %}" aria-hidden="true"></i>
-                              <i class="fa fa-star{% if product.averageReview < 1.5 %}-o{% elif single_product.averageReview < 2 and single_product.averageReview >= 1.5 %}-half-o{% endif %}" aria-hidden="true"></i>
-                              <i class="fa fa-star{% if product.averageReview < 2.5 %}-o{% elif single_product.averageReview < 3 and single_product.averageReview >= 2.5 %}-half-o{% endif %}" aria-hidden="true"></i>
-                              <i class="fa fa-star{% if product.averageReview < 3.5 %}-o{% elif single_product.averageReview < 4 and single_product.averageReview >= 3.5 %}-half-o{% endif %}" aria-hidden="true"></i>
-                              <i class="fa fa-star{% if product.averageReview < 4.5 %}-o{% elif single_product.averageReview < 5 and single_product.averageReview >= 4.5 %}-half-o{% endif %}" aria-hidden="true"></i>
-                            </span>
-                          </div> 
-                    </div>
-                    <a href="{{product.get_url}}" class="btn btn-block btn-primary w-100">View Details </a>
-                {% if user.is_authenticated %}
-                <a href="{% url "add_to_wishlist" product.id %}" class="btn btn-block btn-danger"><i class="fa fa-heart"></i>Add to Wishlist</a>
-                {% else %}
-                <a href="#" class="btn btn-danger btn-block disabled w-100"><i class="fa fa-heart"></i> Add to Wishlist</a>
-                {% endif %}
-                </figcaption>
-            </figure>
-        </div> <!-- col.// -->
-        {% endfor %}
-        {% else %}
-        <div>
-            <h2>No results found. Please try a different keyword</h2>
+  <div class="row g-4">
+    <aside class="col-lg-3">
+      <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="filters" aria-labelledby="filtersLabel">
+        <div class="offcanvas-header">
+          <h5 class="offcanvas-title" id="filtersLabel">Filters</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#filters" aria-label="Close"></button>
         </div>
-        {% endif %}
-    </div> <!-- row end.// -->
-    
-    <nav class="mt-4" aria-label="Page navigation sample">
-        {% if products.has_other_pages %}
-        <ul class="pagination">
-            {% if products.has_previous %}
-            <li class="page-item"><a class="page-link" href="?page={{products.previous_page_number}}">Previous</a></li>
-            {% else %}
-            <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
-            {% endif %}
-            {% for i in products.paginator.page_range %}
-            {% if products.number == i %}
-            <li class="page-item active"><a class="page-link" href="#"> {{i}} </a></li>
-            {% else %}
-            <li class="page-item "><a class="page-link" href="?page={{i}}"> {{i}} </a></li>
+        <div class="offcanvas-body d-block">
+          <form id="filter-form" method="get" class="card card-body w-100">
+            {% if keyword %}<input type="hidden" name="keyword" value="{{ keyword }}">{% endif %}
 
-            {% endif %}
-            {% endfor %}
+            <label class="form-label fw-semibold" for="sort">Sort by</label>
+            <select name="sort" id="sort" class="form-select mb-3">
+              {% for value, label in sort_options %}<option value="{{ value }}" {% if request.GET.sort == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
 
-            {% if products.has_next %} 
-            <li class="page-item"><a class="page-link" href="?page={{products.next_page_number}}">Next</a></li>
-            {% else %}
-            <li class="page-item disabled"><a class="page-link" href="#">Next</a></li>
+            <div class="fw-semibold mb-1">Price</div>
+            <div class="row g-2 mb-3">
+              <div class="col"><input type="number" step="0.01" min="0" name="min_price" class="form-control form-control-sm" placeholder="Min {{ price_range.min|floatformat:0 }}" value="{{ request.GET.min_price }}" aria-label="Minimum price"></div>
+              <div class="col"><input type="number" step="0.01" min="0" name="max_price" class="form-control form-control-sm" placeholder="Max {{ price_range.max|floatformat:0 }}" value="{{ request.GET.max_price }}" aria-label="Maximum price"></div>
+            </div>
+
+            {% if not request.resolver_match.kwargs.category_slug and filter_categories %}
+            <div class="fw-semibold mb-1">Categories</div>
+            <div class="mb-3">{% for c in filter_categories %}
+              <div class="form-check"><input class="form-check-input" type="checkbox" name="category" value="{{ c.id }}" id="cat{{ c.id }}" {% if c.id|stringformat:"d" in selected.category %}checked{% endif %}>
+              <label class="form-check-label" for="cat{{ c.id }}">{{ c.category_name }}</label></div>{% endfor %}
+            </div>
             {% endif %}
-        </ul>
-        {% endif %}
-    </nav>
-    
-        </main> <!-- col.// -->
-    
+
+            {% if not request.resolver_match.kwargs.brand_slug and filter_brands %}
+            <div class="fw-semibold mb-1">Brands</div>
+            <div class="mb-3">{% for b in filter_brands %}
+              <div class="form-check"><input class="form-check-input" type="checkbox" name="brand" value="{{ b.id }}" id="brand{{ b.id }}" {% if b.id|stringformat:"d" in selected.brand %}checked{% endif %}>
+              <label class="form-check-label" for="brand{{ b.id }}">{{ b.brand_name }}</label></div>{% endfor %}
+            </div>
+            {% endif %}
+
+            {% if filter_colors %}
+            <div class="fw-semibold mb-1">Colors</div>
+            <div class="mb-3">{% for c in filter_colors %}
+              <div class="form-check"><input class="form-check-input" type="checkbox" name="color" value="{{ c.id }}" id="color{{ c.id }}" {% if c.id|stringformat:"d" in selected.color %}checked{% endif %}>
+              <label class="form-check-label" for="color{{ c.id }}"><span class="filter-swatch" style="background: {{ c.code|default:'#fff' }}"></span> {{ c.name }}</label></div>{% endfor %}
+            </div>
+            {% endif %}
+
+            {% if filter_sizes %}
+            <div class="fw-semibold mb-1">Sizes</div>
+            <div class="d-flex flex-wrap gap-2 mb-3">{% for s in filter_sizes %}
+              <input class="btn-check" type="checkbox" name="size" value="{{ s.id }}" id="size{{ s.id }}" {% if s.id|stringformat:"d" in selected.size %}checked{% endif %}>
+              <label class="btn btn-sm btn-outline-secondary" for="size{{ s.id }}">{{ s.name }}</label>{% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary">Apply filters</button>
+              <a href="{{ request.path }}{% if keyword %}?keyword={{ keyword|urlencode }}{% endif %}" class="btn btn-link btn-sm">Clear all</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </aside>
+
+    <div class="col-lg-9" id="product-results">
+      {% include "store/_product_grid.html" %}
     </div>
-    
-    </div> <!-- container .//  -->
-    </section>
-    <!-- ========================= SECTION CONTENT END// ========================= -->
-        
+  </div>
+</section>
 {% endblock content %}
+
+{% block scripts %}
+<script>
+  /* Re-render results without a full page reload whenever a filter changes. */
+  (function () {
+    const form = document.getElementById("filter-form");
+    const results = document.getElementById("product-results");
+    let timer;
+    async function refresh() {
+      const params = new URLSearchParams(new FormData(form));
+      const url = window.location.pathname + "?" + params.toString();
+      results.classList.add("htmx-loading");
+      try {
+        const res = await fetch(url, { headers: { "X-Requested-With": "fetch" } });
+        results.innerHTML = await res.text();
+        history.replaceState(null, "", url);
+      } finally {
+        results.classList.remove("htmx-loading");
+      }
+    }
+    form.addEventListener("change", (e) => {
+      clearTimeout(timer);
+      timer = setTimeout(refresh, e.target.type === "number" ? 500 : 0);
+    });
+    form.addEventListener("submit", (e) => { e.preventDefault(); refresh(); });
+  })();
+</script>
+{% endblock %}

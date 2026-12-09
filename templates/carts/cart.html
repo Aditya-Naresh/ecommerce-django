@@ -1,117 +1,52 @@
 {% extends "home/base.html" %}
-{% load static %}
+{% block title %}Cart{% endblock %}
 {% block content %}
-<script src="{% static 'js/custom.js' %}"></script>
-
-<section class="section-content padding-y bg">
-    <div class="container">
-        
-        <!-- ============================ COMPONENT 1 ================================= -->
-        {% if not cart_items %}
-        <h3 class="text-center">Your Shopping cart is empty</h3>
-        <br>
-        <div class="text-center">
-
-            <a href="{% url "store" %}" class="btn btn-primary">Continue Shopping</a>
-        </div>
-        {% else %}
-        <div class="row" id="cart">
-            <aside class="col-lg-9">
-                <div class="card">
-                    <table class="table table-borderless table-shopping-cart">
-                        <thead class="text-muted">
-                            <tr class="small text-uppercase">
-                                <th scope="col">Product</th>
-                                <th scope="col" width="120">Quantity</th>
-                                <th scope="col" width="120">Price</th>
-                                <th scope="col" class="text-right" width="200"> </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for cart_item in cart_items %}
-                            <tr>
-                                <td>
-                                    <figure class="itemside align-items-center">
-                                        <div class="aside"><img src="{{cart_item.variation.image}}" class="img-sm"></div>
-                                        <figcaption class="info">
-                                            <a href="{{cart_item.product.get_url}}" class="title text-dark">{{cart_item.product.product_name}}</a>
-                                            <p class="text-muted small">
-                                               Color: {{cart_item.variation.color}}
-                                            </p>
-                                            <p class="text-muted small">
-                                                Size: {{cart_item.variation.size}}
-                                             </p>
-                                        </figcaption>
-                                    </figure>
-        </td>
-        <td> 
-            <!-- col.// -->
-            <div class="col"> 
-                <div class="input-group input-spinner">
-                    <div class="input-group-prepend">
-                        <button class="btn btn-light changeQuantity decrement-btn" type="button" data-cart-item-id="{{ cart_item.id }}"> <i class="fa fa-minus"></i> </a>
-                    </div>
-                    <input type="hidden" class="prod_id" value="{{cart_item.id}}" >
-                    <input type="text" class="form-control qty-input"  data-cart-item-id="{{ cart_item.id }}"  data-productQuantity="{{cart_item.variation.quantity}}" value="{{cart_item.quantity}}">
-                    <div class="input-group-append">
-                           
-                            
-                            <button class="btn btn-light changeQuantity increment-btn" type="button" data-cart-item-id="{{ cart_item.id }}" data-productQuantity="{{cart_item.variation.quantity}}"> <i class="fa fa-plus"></i> </button>
-                    </div>
-                </div> <!-- input-group.// -->
-            </div> <!-- col.// -->
-        </td>
-        <td> 
-            <div class="price-wrap"> 
-                <var class="price">${{cart_item.sub_total}}</var> 
-                <small class="text-muted"> ${{cart_item.variation.discounted_price}} </small> 
-            </div> <!-- price-wrap .// -->
-        </td>
-        <td class="text-right"> 
-            <a href="{% url "remove_cart_item" cart_item.product.id  cart_item.id %}" onclick="return confirm('Are you sure you want to remove this item?')" class="btn btn-danger"> Remove</  a>
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-</div> <!-- card.// -->
-
-</aside> <!-- col.// -->
-<aside class="col-lg-3">
-
-   
-    
-    <div class="card">
-        <div class="card-body">
-            <dl class="dlist-align">
-                <dt>Total price:</dt>
-                <dd class="text-right">${{total}}</dd>
-                </dl>
-                <dl class="dlist-align">
-                    <dt>Tax:</dt>
-                  <dd class="text-right"> ${{tax}}</dd>
-                </dl>
-                <dl class="dlist-align">
-                    <dt>Total:</dt>
-                    <dd class="text-right text-dark b"><strong>${{grand_total}}</strong></dd>
-                </dl>
-                <hr>
-                <p class="text-center mb-3">
-                    <img src="{% static "/images/misc/payments.png" %}" height="26">
-                </p>
-                <a href="{% url "checkout" %}" class="btn btn-primary btn-block"> Checkout </a>
-                <a href="{% url "store" %}" class="btn btn-light btn-block">Continue Shopping</a>
-            </div> <!-- card-body.// -->
-        </div> <!-- card.// -->
-        
-    </aside> <!-- col.// -->
-    
-    
-</div> <!-- row.// -->
-{% endif %} 
-<!-- ============================ COMPONENT 1 END .// ================================= -->
-
-</div> <!-- container .//  -->
+<section class="container py-4">
+  <h1 class="h3 page-title mb-3">Shopping cart</h1>
+  {% if not cart_items %}
+  <div class="card card-body text-center py-5">
+    <i class="fa-solid fa-cart-shopping fs-1 text-muted mb-3"></i>
+    <h2 class="h5">Your shopping cart is empty</h2>
+    <div><a href="{% url 'store' %}" class="btn btn-primary mt-2">Continue shopping</a></div>
+  </div>
+  {% else %}
+  <div id="cart" data-update-url="{% url 'update_cart' %}">{% include "carts/_cart_body.html" %}</div>
+  {% endif %}
 </section>
-<!-- ========================= SECTION CONTENT END// ========================= -->
 {% endblock content %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const cart = document.getElementById("cart");
+    if (!cart) return;
+    const badge = document.querySelector("[data-cart-count]");
+    let timer;
+    async function update(itemId, quantity) {
+      const res = await fetch(cart.dataset.updateUrl, {
+        method: "POST",
+        headers: { "X-CSRFToken": window.csrfToken(), "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ cart_item_id: itemId, new_quantity: quantity }),
+      });
+      if (!res.ok) return window.location.reload();
+      const data = await res.json();
+      cart.innerHTML = data.data;
+      if (badge) badge.textContent = data.cart_count;
+    }
+    cart.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-qty-step]");
+      if (!btn) return;
+      const input = cart.querySelector(`[data-qty-input][data-item="${btn.dataset.item}"]`);
+      const next = Number(input.value) + Number(btn.dataset.qtyStep);
+      if (next < 1) return;
+      update(btn.dataset.item, next);
+    });
+    cart.addEventListener("input", (e) => {
+      const input = e.target.closest("[data-qty-input]");
+      if (!input || !input.value) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => update(input.dataset.item, Math.max(1, Number(input.value))), 400);
+    });
+  })();
+</script>
+{% endblock %}

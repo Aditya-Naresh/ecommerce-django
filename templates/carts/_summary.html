@@ -1,0 +1,5 @@
+<div class="summary-row"><span>Subtotal ({{ totals.quantity }} item{{ totals.quantity|pluralize }})</span><span>${{ totals.subtotal }}</span></div>
+<div class="summary-row"><span>Tax</span><span>${{ totals.tax }}</span></div>
+{% if totals.discount %}<div class="summary-row text-success"><span>Coupon{% if coupon %} ({{ coupon.code }}){% endif %}</span><span>−${{ totals.discount }}</span></div>{% endif %}
+<hr>
+<div class="summary-row fs-5 fw-semibold"><span>Total</span><span>${{ totals.grand_total|floatformat:2 }}</span></div>

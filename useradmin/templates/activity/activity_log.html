@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid">
+  <h1 class="h3 mb-3 text-gray-800">Activity log</h1>
+  <form method="get" class="card shadow-sm mb-3"><div class="card-body form-row align-items-end">
+    <div class="col-sm-6 col-lg-3 mb-2"><label class="small mb-1" for="q">Search</label>
+      <input type="search" id="q" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="User, item or note"></div>
+    <div class="col-sm-6 col-lg-2 mb-2"><label class="small mb-1" for="scope">Who</label>
+      <select id="scope" name="scope" class="form-control"><option value="">Everyone</option>
+        {% for value, label in scopes %}<option value="{{ value }}" {% if request.GET.scope == value %}selected{% endif %}>{{ label }}s</option>{% endfor %}</select></div>
+    <div class="col-sm-6 col-lg-2 mb-2"><label class="small mb-1" for="action">Action</label>
+      <select id="action" name="action" class="form-control"><option value="">All actions</option>
+        {% for value, label in actions %}<option value="{{ value }}" {% if request.GET.action == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-sm-6 col-lg-2 mb-2"><label class="small mb-1" for="start_date">From</label>
+      <input type="date" id="start_date" name="start_date" value="{{ request.GET.start_date }}" class="form-control"></div>
+    <div class="col-sm-6 col-lg-2 mb-2"><label class="small mb-1" for="end_date">To</label>
+      <input type="date" id="end_date" name="end_date" value="{{ request.GET.end_date }}" class="form-control"></div>
+    <div class="col-sm-6 col-lg-1 mb-2"><button class="btn btn-primary btn-block">Filter</button></div>
+  </div></form>
+
+  <div class="table-responsive"><table class="table bg-white table-sm">
+    <thead class="bg-info text-white"><tr><th>When</th><th>Who</th><th>Action</th><th>Item</th><th>Details</th><th>IP</th></tr></thead>
+    <tbody>
+      {% for entry in data %}
+      <tr>
+        <td class="text-nowrap">{{ entry.created_at|date:"Y-m-d H:i" }}</td>
+        <td>{{ entry.actor_email|default:"—" }} <span class="badge badge-{% if entry.scope == 'admin' %}primary{% else %}secondary{% endif %}">{{ entry.get_scope_display }}</span></td>
+        <td>{{ entry.get_action_display }}</td>
+        <td>{% if entry.target_type %}<span class="text-muted small">{{ entry.target_type }}</span> {{ entry.target_repr }}{% endif %}</td>
+        <td class="small">{{ entry.message }}</td>
+        <td class="small text-muted">{{ entry.ip|default:"" }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No activity matches these filters.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% if data.has_other_pages %}
+  <nav><ul class="pagination flex-wrap">
+    {% if data.has_previous %}<li class="page-item"><a class="page-link" href="?{{ querystring }}&page={{ data.previous_page_number }}">Previous</a></li>{% endif %}
+    <li class="page-item disabled"><span class="page-link">Page {{ data.number }} of {{ data.paginator.num_pages }}</span></li>
+    {% if data.has_next %}<li class="page-item"><a class="page-link" href="?{{ querystring }}&page={{ data.next_page_number }}">Next</a></li>{% endif %}
+  </ul></nav>
+  {% endif %}
+</div>
+{% endblock content %}

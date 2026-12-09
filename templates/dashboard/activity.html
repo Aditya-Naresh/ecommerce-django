@@ -1,0 +1,22 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}Activity{% endblock %}
+{% block panel %}
+<div class="card">
+  <div class="card-header bg-white"><strong>Recent account activity</strong></div>
+  <ul class="list-group list-group-flush">
+    {% for entry in logs %}
+    <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+      <span>
+        <strong>{{ entry.get_action_display }}</strong>
+        {% if entry.target_repr and entry.target_type != "account" %}<span class="text-muted">· {{ entry.target_repr }}</span>{% endif %}
+        {% if entry.message %}<span class="text-muted small">({{ entry.message }})</span>{% endif %}
+      </span>
+      <span class="small text-muted text-nowrap">{{ entry.created_at|date:"M j, Y H:i" }}{% if entry.ip %} · {{ entry.ip }}{% endif %}</span>
+    </li>
+    {% empty %}
+    <li class="list-group-item text-muted">No activity yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% include "includes/pagination.html" with page=logs %}
+{% endblock %}

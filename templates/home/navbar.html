@@ -1,178 +1,72 @@
 {% load static %}
-<header class="section-header">
-
-    <nav class="navbar p-md-0 navbar-expand-sm navbar-light border-bottom">
-
+<header class="site-header bg-white border-bottom sticky-top">
+  <nav class="navbar navbar-expand-lg py-2">
     <div class="container">
+      <a href="{% url 'home' %}" class="navbar-brand me-3"><img class="logo" src="{% static 'images/logo.png' %}" alt="GreatKart home"></a>
 
-      <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarTop4" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="d-flex align-items-center gap-3 order-lg-3 ms-auto ms-lg-3">
+        <a href="{% url 'cart' %}" class="cart-link text-body fs-5" aria-label="Cart, {{ cart_count }} items">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span class="badge rounded-pill bg-danger cart-badge" data-cart-count>{{ cart_count }}</span>
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
 
-        <span class="navbar-toggler-icon"></span>
-
-      </button>
-
-      <div class="collapse navbar-collapse" id="navbarTop4">
-
-        <ul class="navbar-nav mr-auto">
-
-            <li class="nav-item dropdown">
-
-                 <a href="#" class="nav-link">   English </a>
-
-                
-
-            </li>
-
-            <li class="nav-item dropdown">
-
-                <a href="#" class="nav-link"> USD </a>
-
-            </li>
-
+      <div class="collapse navbar-collapse order-lg-2" id="mainNav">
+        <ul class="navbar-nav me-lg-3 mt-3 mt-lg-0">
+          <li class="nav-item"><a class="nav-link" href="{% url 'store' %}">Store</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Categories</a>
+            <ul class="dropdown-menu">
+              {% for category in menu_categories %}<li><a class="dropdown-item" href="{{ category.get_url }}">{{ category.category_name }}</a></li>{% endfor %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{% url 'category_list' %}">All categories</a></li>
+            </ul>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Brands</a>
+            <ul class="dropdown-menu">
+              {% for brand in menu_brands %}<li><a class="dropdown-item" href="{{ brand.get_url }}">{{ brand.brand_name }}</a></li>{% endfor %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{% url 'brand_list' %}">All brands</a></li>
+            </ul>
+          </li>
         </ul>
 
-        <ul class="navbar-nav">
+        <form action="{% url 'search' %}" method="get" class="search-form my-2 my-lg-0 flex-grow-1" role="search">
+          <div class="input-group position-relative">
+            <input type="search" class="form-control" name="keyword" value="{{ keyword|default:'' }}" placeholder="Search products, brands…"
+                   aria-label="Search" autocomplete="off" data-suggest-url="{% url 'suggest' %}" role="combobox"
+                   aria-expanded="false" aria-controls="search-suggestions" aria-autocomplete="list">
+            <button class="btn btn-primary" type="submit" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+            <ul class="dropdown-menu w-100 shadow" id="search-suggestions" role="listbox"></ul>
+          </div>
+        </form>
 
-            <li><a href="#" class="nav-link"> <i class="fa fa-envelope"></i> Email </a></li>
-
-            <li><a href="#" class="nav-link"> <i class="fa fa-phone"></i> Call us </a></li>
-
-            {% if user.is_authenticated and user.is_admin %}
-            <li><a href="{% url 'useradmin' %}" class="nav-link"> <i class="fas fa-user-tie"></i> Admin </a></li>
-            {% endif %}
-
-
-        </ul> <!-- list-inline //  -->
-
-      </div> <!-- navbar-collapse .// -->
-
-    </div> <!-- container //  -->
-
-    </nav>
-
-    
-
-    <section class="header-main border-bottom">
-
-        <div class="container">
-
-    <div class="row align-items-center">
-
-        <div class="col-lg-2 col-md-3 col-6">
-
-            <a href="{% url 'home' %}" class="brand-wrap">
-
-                <img class="logo" src="{% static '/images/logo.png' %}">
-
-            </a> <!-- brand-wrap.// -->
-
-        </div>
-
-        <div class="col-lg col-sm col-md col-6 flex-grow-0">
-
-            <div class="category-wrap dropdown d-inline-block float-right">
-
-                <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown"> 
-
-                    <i class="fa fa-bars"></i> Brands/Categories
-
-                </button>
-
-                <div class="dropdown-menu">
-                
-                    <a class="dropdown-item" href="{% url 'brand_list' %}">Brands</a>
-                    <a class="dropdown-item" href="{% url 'category_list' %}">Categories</a>
-                 
-
-                </div>
-
-            </div>  <!-- category-wrap.// -->
-
-        </div> <!-- col.// -->
-
-        <a href="{% url 'store' %}" class="btn btn-outline-primary">Store</a>
-
-        <div class="col-lg  col-md-6 col-sm-12 col">
-
-            <form action="{% url "search" %}" class="search" method="get">
-
-                <div class="input-group w-100">
-
-                    <input type="text" class="form-control" name='keyword' style="width:60%;" placeholder="Search">
-
-                    
-
-                    <div class="input-group-append">
-
-                      <button class="btn btn-primary" type="submit">
-
-                        <i class="fa fa-search"></i>
-
-                      </button>
-
-                    </div>
-
-                </div>
-
-            </form> <!-- search-wrap .end// -->
-
-        </div> <!-- col.// -->
-
-        <div class="col-lg-3 col-sm-6 col-8 order-2 order-lg-3">
-
-                    <div class="d-flex justify-content-end mb-3 mb-lg-0">
-                        <div class="widget-header">
-                            
-                            {% if  user.id is None %}
-                            <small class="title text-muted">Welcome guest!</small>
-                            
-                            <div> 
-                                
-                                <a href="{% url "login" %}">Sign in</a> <span class="dark-transp"> | </span>
-                                
-                                <a href="{% url "register" %}"> Register</a>
-                                
-                            </div>
-                            
-                        </div>
-                        {% else %}
-                        <small class="title text-muted">Welcome {{user.first_name}} </small>
-
-                        <div> 
-                                
-                            <a href="{% url "dashboard" %}">Dashboard</a> <span class="dark-transp"> | </span>
-                            
-                            <a href="{% url "logout" %}"> Logout</a>
-                            
-                        </div>
-                        {% endif %}
-                        
-                        <a href="{% url "cart" %}" class="widget-header pl-3 ml-3">
-                            
-                            <div class="icon icon-sm rounded-circle border"><i class="fa fa-shopping-cart"></i></div>
-                            
-                            <span class="badge badge-pill badge-danger notify"> {{cart_count}} </span>
-                            
-                        </a>
-                        
-                    </div> <!-- widgets-wrap.// -->
-
-                </div> <!-- col.// -->
-
-    </div> <!-- row.// -->
-
-        </div> <!-- container.// -->
-
-    </section> <!-- header-main .// -->
-
-    
-
-    
-
-    
-
-    
-
-    </header> <!-- section-header.// -->
-
-    
+        <ul class="navbar-nav ms-lg-3 mb-2 mb-lg-0 text-nowrap align-items-lg-center">
+          {% if user.is_authenticated %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="fa-regular fa-user"></i> {{ user.first_name|default:"Account" }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-lg-end">
+              <li><a class="dropdown-item" href="{% url 'dashboard' %}">Dashboard</a></li>
+              <li><a class="dropdown-item" href="{% url 'my_orders' %}">My orders</a></li>
+              <li><a class="dropdown-item" href="{% url 'my_wishlist' %}">Wishlist</a></li>
+              {% if user.is_admin %}<li><a class="dropdown-item" href="{% url 'useradmin' %}">Admin panel</a></li>{% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{% url 'logout' %}" data-post>Log out</a></li>
+            </ul>
+          </li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Sign in</a></li>
+          <li class="nav-item"><a class="btn btn-outline-primary ms-lg-2" href="{% url 'register' %}">Register</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>

@@ -1,0 +1,42 @@
+# Backing services for running the shop like production, locally:
+#   docker compose up -d      (change host ports with POSTGRES_PORT, REDIS_PORT, ELASTICSEARCH_PORT)
+# then in .env:
+#   DATABASE_URL=postgres://greatkart:greatkart@localhost:5432/greatkart
+#   REDIS_URL=redis://localhost:6379/0
+#   SEARCH_BACKEND=elasticsearch
+#   ELASTICSEARCH_URL=http://localhost:9200
+# and run: python manage.py migrate && python manage.py search_index
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: greatkart
+      POSTGRES_PASSWORD: greatkart
+      POSTGRES_DB: greatkart
+    ports: ["${POSTGRES_PORT:-5432}:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U greatkart"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    ports: ["${REDIS_PORT:-6379}:6379"]
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.4.10
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports: ["${ELASTICSEARCH_PORT:-9200}:9200"]
+    volumes: [esdata:/usr/share/elasticsearch/data]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      retries: 20
+
+volumes:
+  pgdata:
+  esdata:

@@ -3,7 +3,7 @@
 {% block content %}
     <div class="container-fluid">
         <h3>Variations <a href="{% url "add_variation" %}" class="btn btn-success btn-lg float-right"><i class="fa fa-plus"></i> Add Variant</a> </h3>
-    <table class="table bg-white w-100">
+    <div class="table-responsive"><table class="table bg-white w-100">
         <thead class="bg-info">
             <tr class="text-white">
                 <th scope="col">Variation ID</th>
@@ -42,14 +42,14 @@
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                            <a href="{% url "delete_variation" i.id %}" class="btn btn-danger">Delete</a>
+                            <a href="{% url "delete_variation" i.id %}" data-post class="btn btn-danger">Delete</a>
                         </div>
                     </div>
                 </div>
             </tr>
             {% endfor %}
         </tbody>
-    </table>
+    </table></div>
     {% if data.has_previous or data.has_next %}
     <nav aria-label="Page navigation">
         <ul class="pagination">

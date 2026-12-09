@@ -1,14 +1,15 @@
-<aside class="col-md-3">
-    <!--   SIDEBAR   -->
-    <ul class="list-group">
-        <a class="list-group-item {% if '/accounts/' == request.path or '/dashboard/' in request.path %}active{% endif %}" href="{% url "dashboard" %}"> Dashboard </a>
-        <a class="list-group-item {% if '/wishlist/' in request.path %}active{% endif %} " href="{% url "my_wishlist" %}"> My Wishlist </a>
-        <a class="list-group-item {% if '/my_orders/' in request.path %}active{% endif %} " href="{% url "my_orders" %}"> My Orders </a>
-        <a class="list-group-item {% if '/edit_profile/' in request.path %}active{% endif %}" href="{% url "edit_profile" %}"> Edit Profile </a>
-        <a class="list-group-item {% if '/addressbook/' in request.path %}active{% endif %}" href="{% url "addressbook" %}"> Address Book</a>
-        <a class="list-group-item {% if '/change_password/' in request.path %}active{% endif %}" href="{% url "change_password" %}">Change Password </a>
-    </ul>
-    <br>
-    <a class="btn btn-light btn-block" href="{% url "logout" %}"> <i class="fa fa-power-off"></i> <span class="text">Log out</span> </a> 
-    <!--   SIDEBAR .//END   -->
+{% with path=request.path %}
+<aside class="col-lg-3 mb-4">
+  <div class="list-group">
+    <a class="list-group-item list-group-item-action {% if path == '/accounts/' or '/dashboard/' in path %}active{% endif %}" href="{% url 'dashboard' %}"><i class="fa-solid fa-gauge me-2"></i>Dashboard</a>
+    <a class="list-group-item list-group-item-action {% if '/wishlist/' in path %}active{% endif %}" href="{% url 'my_wishlist' %}"><i class="fa-regular fa-heart me-2"></i>My wishlist</a>
+    <a class="list-group-item list-group-item-action {% if '/my_orders/' in path or '/order_detail/' in path %}active{% endif %}" href="{% url 'my_orders' %}"><i class="fa-solid fa-box me-2"></i>My orders</a>
+    <a class="list-group-item list-group-item-action {% if '/edit_profile/' in path %}active{% endif %}" href="{% url 'edit_profile' %}"><i class="fa-regular fa-id-card me-2"></i>Edit profile</a>
+    <a class="list-group-item list-group-item-action {% if '/addressbook/' in path %}active{% endif %}" href="{% url 'addressbook' %}"><i class="fa-regular fa-address-book me-2"></i>Address book</a>
+    <a class="list-group-item list-group-item-action {% if '/change_password/' in path %}active{% endif %}" href="{% url 'change_password' %}"><i class="fa-solid fa-key me-2"></i>Change password</a>
+    <a class="list-group-item list-group-item-action {% if '/settings/' in path %}active{% endif %}" href="{% url 'account_settings' %}"><i class="fa-solid fa-gear me-2"></i>Settings</a>
+    <a class="list-group-item list-group-item-action {% if '/activity/' in path %}active{% endif %}" href="{% url 'my_activity' %}"><i class="fa-solid fa-clock-rotate-left me-2"></i>Activity</a>
+    <a class="list-group-item list-group-item-action text-danger" href="{% url 'logout' %}" data-post><i class="fa-solid fa-power-off me-2"></i>Log out</a>
+  </div>
 </aside>
+{% endwith %}

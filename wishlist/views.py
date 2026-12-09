@@ -1,35 +1,30 @@
-from django.shortcuts import render,redirect
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from core.utils import safe_next_url
 from store.models import Product
-from django.http import JsonResponse
 
-from .models import *
-# Create your views here.
+from .models import Wishlist
 
+
+@login_required
 def my_wishlist(request):
-    wishlist = Wishlist.objects.filter(user = request.user)
-    context = {
-        "wishlist":wishlist,
-    }
-    return render(request, 'wishlist/wishlist.html', context)
+    items = Wishlist.objects.filter(user=request.user).select_related("product__brand", "product__category")
+    product_ids = [item.product_id for item in items]
+    products = Product.objects.filter(pk__in=product_ids).with_listing_data()
+    return render(request, "wishlist/wishlist.html", {"products": products})
 
 
-def add_to_wishlist(request, product_id):
-    product = Product.objects.get(id = product_id)
-    
-    cw = Wishlist.objects.filter(product=product, user = request.user).count()
-
-    if not cw:
-        wishlist = Wishlist.objects.create(
-            product = product,
-            user = request.user
-        )
-        data = {
-            'bool': True
-        }
+@login_required
+@require_POST
+def toggle_wishlist(request, product_id):
+    product = get_object_or_404(Product, pk=product_id)
+    item, created = Wishlist.objects.get_or_create(user=request.user, product=product)
+    if created:
+        messages.success(request, f"{product} added to your wishlist.")
     else:
-        data = {
-            'bool': False
-        }
-    url = request.META.get('HTTP_REFERER')
-
-    return redirect(url)
+        item.delete()
+        messages.info(request, f"{product} removed from your wishlist.")
+    return redirect(safe_next_url(request, request.POST.get("next"), "my_wishlist"))

@@ -3,7 +3,7 @@
 {% block content %}
     <div class="container-fluid">
         <h3>Categories <a href="{% url "add_category" %}" class="btn btn-success btn-lg float-right"><i class="fa fa-plus"></i></a> </h3>
-    <table class="table bg-white">
+    <div class="table-responsive"><table class="table bg-white">
         <thead class="bg-info">
             <tr class="text-white">
                 <th scope="col">Category ID</th>
@@ -20,7 +20,7 @@
                 <td> {{cat.category_name}} 
                 </td>
                 <td>
-                    <img src="{{cat.cat_image.url}}" alt="{{cat.cat_name}}" height="50px" width="50px">
+                    {% if cat.image_url %}<img src="{{cat.image_url}}" alt="{{cat.cat_name}}" height="50px" width="50px">{% endif %}
                 </td>
                 <td> {{cat.offer}} </td>
                <td>
@@ -43,14 +43,14 @@
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                            <a href="{% url "delete_category" cat.id %}" class="btn btn-danger">Delete</a>
+                            <a href="{% url "delete_category" cat.id %}" data-post class="btn btn-danger">Delete</a>
                         </div>
                     </div>
                 </div>
             </tr>
             {% endfor %}
         </tbody>
-    </table>
+    </table></div>
     {% if categories.has_previous or categories.has_next %}
     <nav aria-label="Page navigation">
         <ul class="pagination">
