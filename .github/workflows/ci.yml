@@ -1,0 +1,125 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 3 * * 1" # weekly, so newly published dependency advisories are caught
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install ruff
+      - name: Blocking checks (syntax errors, undefined names)
+        run: ruff check --select E9,F63,F7,F82 --output-format=github .
+      - name: Full baseline ruleset (advisory)
+        continue-on-error: true
+        run: ruff check --statistics .
+
+  test:
+    name: Tests (Django + PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    # Dummy values only: the app reads these at import time, but the tests never call the real services.
+    env:
+      SECRET_KEY: ci-only-not-a-real-secret-key-0123456789abcdef0123456789abcdef
+      DEBUG: "False"
+      DB_URL: postgres://ci:ci@localhost:5432/ci
+      CLOUDINARY_CLOUD_NAME: ci
+      CLOUDINARY_API_KEY: ci
+      CLOUDINARY_API_SECRET: ci
+      EMAIL_HOST: localhost
+      EMAIL_PORT: "25"
+      EMAIL_HOST_USER: ci
+      EMAIL_HOST_PASSWORD: ci
+      EMAIL_USE_TLS: "False"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Django system check
+        run: python manage.py check
+      - name: Fail if models changed without a migration
+        run: python manage.py makemigrations --check --dry-run
+      - name: Run tests
+        run: python manage.py test --verbosity 2
+
+  security:
+    name: Security
+    runs-on: ubuntu-latest
+    env:
+      SECRET_KEY: ci-only-not-a-real-secret-key-0123456789abcdef0123456789abcdef
+      DEBUG: "False"
+      DB_URL: postgres://ci:ci@localhost:5432/ci
+      CLOUDINARY_CLOUD_NAME: ci
+      CLOUDINARY_API_KEY: ci
+      CLOUDINARY_API_SECRET: ci
+      EMAIL_HOST: localhost
+      EMAIL_PORT: "25"
+      EMAIL_HOST_USER: ci
+      EMAIL_HOST_PASSWORD: ci
+      EMAIL_USE_TLS: "False"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history so the secret scan covers old commits too
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Static analysis (bandit, medium severity and above, blocking)
+        run: |
+          pip install bandit
+          bandit -r . -ll -x ./venv,./static,./.git
+
+      - name: Dependency vulnerabilities (pip-audit, advisory)
+        continue-on-error: true
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements.txt --no-deps --disable-pip
+
+      - name: Django deployment checks (advisory)
+        continue-on-error: true
+        run: |
+          pip install -r requirements.txt
+          python manage.py check --deploy
+
+      - name: Secret scan (gitleaks, advisory)
+        continue-on-error: true
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
