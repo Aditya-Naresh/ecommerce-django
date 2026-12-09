@@ -286,3 +286,49 @@ class SeedDemoTests(TestCase):
         self.assertEqual(Product.objects.count(), 14)
         self.assertFalse(Product.objects.filter(image="").exists())
         self.assertLessEqual(fetch.call_count, 15)  # each photo downloaded once
+
+
+class BrevoBackendTests(TestCase):
+    def test_posts_message_to_brevo(self):
+        from unittest import mock
+
+        from core.email_backend import BrevoEmailBackend
+
+        message = mail.EmailMessage("Hi", "Body", "Shop <shop@example.com>", ["a@example.com"])
+        with override_settings(BREVO_API_KEY="test-key"), mock.patch("core.email_backend.requests.post") as post:
+            self.assertEqual(BrevoEmailBackend().send_messages([message]), 1)
+        kwargs = post.call_args.kwargs
+        self.assertEqual(kwargs["headers"]["api-key"], "test-key")
+        self.assertEqual(kwargs["json"]["sender"], {"email": "shop@example.com", "name": "Shop"})
+        self.assertEqual(kwargs["json"]["to"], [{"email": "a@example.com"}])
+        self.assertEqual(kwargs["json"]["textContent"], "Body")
+
+    def test_failure_raises_unless_silent(self):
+        from unittest import mock
+
+        from core.email_backend import BrevoEmailBackend
+
+        message = mail.EmailMessage("Hi", "Body", "shop@example.com", ["a@example.com"])
+        with mock.patch("core.email_backend.requests.post", side_effect=OSError("down")):
+            with self.assertRaises(OSError):
+                BrevoEmailBackend().send_messages([message])
+            self.assertEqual(BrevoEmailBackend(fail_silently=True).send_messages([message]), 0)
+
+
+class RegisterEmailFailureTests(TestCase):
+    def test_registration_survives_mail_failure_and_login_resends(self):
+        from unittest import mock
+
+        from accounts.models import Account
+
+        data = {
+            "first_name": "T", "last_name": "S", "phone_number": "9876543210",
+            "email": "t@example.com", "password": "Str0ng-pass!23", "confirm_password": "Str0ng-pass!23",
+        }
+        with mock.patch.object(Account, "send_activation_email", side_effect=OSError("blocked")):
+            response = self.client.post(reverse("register"), data)
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(Account.objects.filter(email="t@example.com", is_active=False).exists())
+        response = self.client.post(reverse("login"), {"email": "t@example.com", "password": data["password"]})
+        self.assertContains(response, "new activation link")
+        self.assertEqual(len(mail.outbox), 1)
