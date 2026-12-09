@@ -94,13 +94,24 @@ AUTH_USER_MODEL = "accounts.Account"
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
 
-# Database: DATABASE_URL (or the legacy DB_URL) if given, SQLite otherwise.
+# Database: DATABASE_URL (or the legacy DB_URL) if given; otherwise separate DB_HOST /
+# DB_PORT / DB_NAME / DB_USER / DB_PASSWORD (no URL-encoding needed, matches what hosts such
+# as Supabase show on their dashboard); SQLite when neither is set.
 _db_url = env("DATABASE_URL", default=env("DB_URL", default=""))
-DATABASES = {
-    "default": env.db_url_config(_db_url)
-    if _db_url
-    else {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}
-}
+if _db_url:
+    _default_db = env.db_url_config(_db_url)
+elif env("DB_HOST", default=""):
+    _default_db = {
+        "ENGINE": "django.db.backends.postgresql",
+        "HOST": env("DB_HOST"),
+        "PORT": env("DB_PORT", default="5432"),
+        "NAME": env("DB_NAME", default="postgres"),
+        "USER": env("DB_USER", default="postgres"),
+        "PASSWORD": env("DB_PASSWORD", default=""),
+    }
+else:
+    _default_db = {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}
+DATABASES = {"default": _default_db}
 
 if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
     # psycopg 3 connection pool per worker process (DB_POOL_MAX_SIZE connections each);
