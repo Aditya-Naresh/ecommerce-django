@@ -5,7 +5,7 @@ from accounts.models import Account
 from django.db.models import Avg, Count
 from django.utils.text import slugify
 from decimal import Decimal
-from django.utils.safestring import mark_safe
+from django.utils.html import format_html
 from cloudinary.models import CloudinaryField
 
 from offers.models import ProductOffer
@@ -99,7 +99,7 @@ class Product(models.Model):
 
     def image_tag(self):
         if self.image.url is not None:
-            return mark_safe('<img src="{}" height="50"/>'.format(self.image.url))
+            return format_html('<img src="{}" height="50"/>', self.image.url)
         else:
             return ""
 
@@ -128,9 +128,7 @@ class Color(models.Model):
 
     def color_tag(self):
         if self.code is not None:
-            return mark_safe(
-                '<p style="background-color:{}">Color </p>'.format(self.code)
-            )
+            return format_html('<p style="background-color:{}">Color </p>', self.code)
         else:
             return ""
 
@@ -206,7 +204,7 @@ class Variation(models.Model):
     def image_tag(self):
         img = Images.objects.get(id=self.image_id)
         if img.id is not None:
-            return mark_safe('<img src="{}" height="50"/>'.format(img.image.url))
+            return format_html('<img src="{}" height="50"/>', img.image.url)
         else:
             return ""
 

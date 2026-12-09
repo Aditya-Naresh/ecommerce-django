@@ -559,7 +559,7 @@ def authenticate_paypal_client(request):
     )
 
     # Send the request to the OAuth 2.0 token endpoint
-    response = requests.post(url, headers=headers, data=data, auth=auth)
+    response = requests.post(url, headers=headers, data=data, auth=auth, timeout=30)
 
     # If the request was successful, the response will contain an access token
     if response.status_code == 200:
@@ -602,6 +602,7 @@ def refund_payment(request, order_id):
         f"https://api-m.sandbox.paypal.com/v2/payments/captures/{payment_id}/refund",
         headers=headers,
         data=data,
+        timeout=30,
     )
     print(response.json())
 
