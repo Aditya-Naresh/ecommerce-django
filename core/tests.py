@@ -267,3 +267,22 @@ class SearchTests(TestCase):
                     Product.objects.filter(product_name="Quilted Puffer").first().save()  # indexing must not raise
             finally:
                 _backend.cache_clear()
+
+
+class SeedDemoTests(TestCase):
+    PNG = (
+        b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89"
+        b"\x00\x00\x00\rIDATx\x9cc\xf8\xff\xff?\x00\x05\xfe\x02\xfe\xa7\x9a\xa0\xa0\x00\x00\x00\x00IEND\xaeB`\x82"
+    )
+
+    def test_skip_users_and_images(self):
+        from unittest import mock
+
+        from core.management.commands.seed_demo import Command
+
+        with mock.patch.object(Command, "fetch_image", return_value=self.PNG) as fetch, self.settings(MEDIA_ROOT="/tmp/seed-test"):
+            call_command("seed_demo", "--skip-users", "--images", verbosity=0, stdout=open("/dev/null", "w"))
+        self.assertFalse(Account.objects.filter(email__in=["admin@example.com", "customer@example.com"]).exists())
+        self.assertEqual(Product.objects.count(), 14)
+        self.assertFalse(Product.objects.filter(image="").exists())
+        self.assertLessEqual(fetch.call_count, 15)  # each photo downloaded once
