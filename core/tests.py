@@ -276,12 +276,16 @@ class SeedDemoTests(TestCase):
     )
 
     def test_skip_users_and_images(self):
+        import tempfile
+        from io import StringIO
         from unittest import mock
 
         from core.management.commands.seed_demo import Command
 
-        with mock.patch.object(Command, "fetch_image", return_value=self.PNG) as fetch, self.settings(MEDIA_ROOT="/tmp/seed-test"):
-            call_command("seed_demo", "--skip-users", "--images", verbosity=0, stdout=open("/dev/null", "w"))
+        with tempfile.TemporaryDirectory() as media, mock.patch.object(
+            Command, "fetch_image", return_value=self.PNG
+        ) as fetch, self.settings(MEDIA_ROOT=media):
+            call_command("seed_demo", "--skip-users", "--images", verbosity=0, stdout=StringIO())
         self.assertFalse(Account.objects.filter(email__in=["admin@example.com", "customer@example.com"]).exists())
         self.assertEqual(Product.objects.count(), 14)
         self.assertFalse(Product.objects.filter(image="").exists())
