@@ -1,3 +1,5 @@
+import logging
+
 from django import forms
 from django.contrib import auth
 from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
@@ -6,6 +8,8 @@ from django.contrib.auth.password_validation import validate_password
 from core.forms import BootstrapFormMixin
 
 from .models import Account, UserProfile
+
+logger = logging.getLogger(__name__)
 
 
 class RegistrationForm(BootstrapFormMixin, forms.ModelForm):
@@ -64,7 +68,17 @@ class LoginForm(BootstrapFormMixin, forms.Form):
             if account and account.is_blocked:
                 raise forms.ValidationError("This account has been blocked.")
             if account and not account.is_active and account.check_password(password):
-                raise forms.ValidationError("Please verify your e-mail address before logging in.")
+                try:
+                    account.send_activation_email()
+                except Exception:
+                    logger.exception("Could not send the activation e-mail to %s", account.email)
+                    raise forms.ValidationError(
+                        "Please verify your e-mail address before logging in. "
+                        "We could not send a new link right now; try again later."
+                    )
+                raise forms.ValidationError(
+                    "Please verify your e-mail address before logging in. We have sent you a new activation link."
+                )
             self.user = auth.authenticate(self.request, email=email, password=password)
             if self.user is None:
                 raise forms.ValidationError("Invalid e-mail or password.")
