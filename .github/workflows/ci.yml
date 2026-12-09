@@ -52,7 +52,7 @@ jobs:
           --health-retries 10
     # Dummy values only: the app reads these at import time, but the tests never call the real services.
     env:
-      SECRET_KEY: ci-only-not-a-real-secret-key-0123456789abcdef0123456789abcdef
+      SECRET_KEY: ci-only-not-a-real-secret-key-placeholder-for-ci-tests-only3456789abcdef
       DEBUG: "False"
       DB_URL: postgres://ci:ci@localhost:5432/ci
       EMAIL_HOST: localhost
@@ -78,7 +78,7 @@ jobs:
     name: Security
     runs-on: ubuntu-latest
     env:
-      SECRET_KEY: ci-only-not-a-real-secret-key-0123456789abcdef0123456789abcdef
+      SECRET_KEY: ci-only-not-a-real-secret-key-placeholder-for-ci-tests-only3456789abcdef
       DEBUG: "False"
       DB_URL: postgres://ci:ci@localhost:5432/ci
       EMAIL_HOST: localhost
