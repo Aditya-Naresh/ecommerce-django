@@ -317,13 +317,15 @@ class BrevoBackendTests(TestCase):
 
 class RegisterEmailFailureTests(TestCase):
     def test_registration_survives_mail_failure_and_login_resends(self):
+        import secrets
         from unittest import mock
 
         from accounts.models import Account
 
+        pw = secrets.token_urlsafe(16)
         data = {
             "first_name": "T", "last_name": "S", "phone_number": "9876543210",
-            "email": "t@example.com", "password": "Str0ng-pass!23", "confirm_password": "Str0ng-pass!23",
+            "email": "t@example.com", "password": pw, "confirm_password": pw,
         }
         with mock.patch.object(Account, "send_activation_email", side_effect=OSError("blocked")):
             response = self.client.post(reverse("register"), data)
