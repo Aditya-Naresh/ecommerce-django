@@ -2,7 +2,7 @@
 {% load static %}
 {% block content %}
     <div class="container-fluid">
-    <table class="table bg-white">
+    <div class="table-responsive"><table class="table bg-white">
         <thead class="bg-info">
             <tr class="text-white">
                 <th scope="col">User ID</th>
@@ -22,10 +22,10 @@
                 <td> {{user.userprofile.recommended_by.full_name}} </td>
                 <td>
                     {% if not user.is_blocked %}
-                    <button type="button" class="btn btn-warning btn" data-toggle="modal" data-target="#blockModal">
+                    <button type="button" class="btn btn-warning btn" data-toggle="modal" data-target="#blockModal{{user.id}}">
                         Block
                     </button> 
-                    <div class="modal fade" id="blockModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
+                    <div class="modal fade" id="blockModal{{user.id}}" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
                         <div class="modal-dialog" role="document">
                             <div class="modal-content">
                                 <div class="modal-header">
@@ -39,19 +39,19 @@
                                 </div>
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                    <a href="{% url "block_user" user.id %}" class="btn btn-warning">Block</a>
+                                    <a href="{% url "block_user" user.id %}" data-post class="btn btn-warning">Block</a>
                                 </div>
                             </div>
                         </div>                           
                     {% else %}
-                    <a class="btn btn-primary btn" href="{% url "unblock_user" user.id %}">Unblock</a>
+                    <a class="btn btn-primary btn" href="{% url "unblock_user" user.id %}" data-post>Unblock</a>
                     {% endif %}
                 </td>
             </tr>
             {% endif %}
             {% endfor %}
         </tbody>
-    </table>
+    </table></div>
     {% if customers.has_previous or customers.has_next %}
     <nav aria-label="Page navigation">
         <ul class="pagination">

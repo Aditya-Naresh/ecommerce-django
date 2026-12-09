@@ -1,60 +1,33 @@
-{% extends "home/base.html" %}
+{% extends "dashboard/_layout.html" %}
 {% load static %}
-{% block content %}
-
-{% include "home/alerts.html" %}
-
-<!-- ========================= SECTION CONTENT ========================= -->
-<section class="section-conten padding-y bg">
-
-    <div class="container">
-        <div class="row">
-        {% include "includes/dashboard_sidebar.html" %}
-        <main class="col-md-9">
-            <article class="card">
-            <header class="card-header">
-                <strong class="d-inline-block mr-3">Logged In as:</strong>
-                <span>{{user.full_name}}</span>
-            </header>
-            <div class="card-body">
-                <div class="row"> 
-                    <div class="col-md-6">
-                        <div class="card" style="text-align: center;">
-                            <div class="card-body">
-                                <h5 class="card-title">
-                                    Total Orders
-                                </h5>
-                                <h4>{{orders_count}}</h4>
-                                <a href="{% url "my_orders" %}">View Orders</a>
-                                <p>
-                                    <b>Referrd By:</b> {{userprofile.recommended_by.full_name}}
-                                </p>
-                            </div>
-                        </div>
-                    </div>     
-                    <div class="col-md-6">
-                        <div class="card" style="text-align: center;">
-                            <div class="card-body">
-                                <img src="{% if userprofile.profile_picture%}{{userprofile.profile_picture.url}}{% else %}{% static 'images/avatars/avatar1.jpg' %}{% endif %}" alt="UserProfilePicture" width="50" height="50" style="border-radius: 50%;">
-                                <p class="mb-0">{{user.email}}</p>
-                                <p>{{user.phone_number}}</p>
-                                <p><b>Share link with friends:</b> <a href="">{{site}}/accounts/register/{{userprofile.code}}/</a> </p>
-                            </div>
-                        </div>
-                    </div> 
-                </div> <!-- row.// -->
-            </div> <!-- card-body .// -->
-            <div class="table-responsive">
-            </div> <!-- table-responsive .end// -->
-            </article> <!-- order-group.// --> 
-        </main>
-    </div> <!-- row.// -->
+{% block title %}Dashboard{% endblock %}
+{% block panel %}
+<div class="card mb-4">
+  <div class="card-body d-flex flex-column flex-sm-row align-items-center gap-3">
+    <img src="{% if userprofile.profile_picture %}{{ userprofile.profile_picture.url }}{% else %}{% static 'images/avatars/avatar1.jpg' %}{% endif %}" alt="Profile picture" width="72" height="72" class="rounded-circle object-fit-cover">
+    <div class="text-center text-sm-start">
+      <h1 class="h5 mb-1">{{ user.full_name }}</h1>
+      <div class="text-muted small">{{ user.email }}{% if user.phone_number %} · {{ user.phone_number }}{% endif %}</div>
+      {% if userprofile.recommended_by %}<div class="small mt-1">Referred by {{ userprofile.recommended_by.full_name }}</div>{% endif %}
     </div>
-    
-    
-    </section>
-    <!-- ========================= SECTION CONTENT END// ========================= -->
-    
-    
-
-{% endblock content %}
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card card-body h-100 text-center">
+      <div class="text-muted">Total orders</div>
+      <div class="display-6 fw-semibold">{{ orders_count }}</div>
+      <a href="{% url 'my_orders' %}">View orders</a>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card card-body h-100">
+      <div class="text-muted mb-2">Invite friends with your referral link</div>
+      <div class="input-group">
+        <input type="text" class="form-control" value="{{ userprofile.referral_link }}" id="ref-link" readonly aria-label="Referral link">
+        <button class="btn btn-outline-primary" type="button" onclick="navigator.clipboard.writeText(document.getElementById('ref-link').value); this.textContent='Copied';">Copy</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

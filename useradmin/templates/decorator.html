@@ -1,21 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Error</title>
-</head>
-
-<body style="background: rgb(83, 80, 80)">
-
-</body>
-<div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
-    <h1 style="color: rgb(255, 255, 255);">
-        Sorry...... You are not authorized
-        to acess this page</h1>
-    <p> <a href="{% url 'home' %}" style="text-decoration: none; font: bold; color: violet;">Click Here To Go Back</a> </p>
-</div>
-
-</html>
+{% extends "home/base.html" %}
+{% block title %}Not authorized{% endblock %}
+{% block content %}
+<section class="container py-5 text-center">
+  <i class="fa-solid fa-lock fs-1 text-muted mb-3"></i>
+  <h1 class="h3">You are not authorized to access this page</h1>
+  <p class="text-muted">This area is for shop administrators only.</p>
+  <a href="{% url 'home' %}" class="btn btn-primary">Back to the shop</a>
+</section>
+{% endblock content %}

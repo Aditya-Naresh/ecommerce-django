@@ -1,54 +1,18 @@
 {% extends "home/base.html" %}
-{% load static %}
+{% block title %}Brands{% endblock %}
 {% block content %}
-
-<!-- ========================= SECTION MAIN ========================= -->
-<section class="section-intro padding-y-sm">
-	<div class="container">
-		
-		<div class="intro-banner-wrap">
-			<img src="{% static 'images/banners/banner.png' %}" class="img-fluid rounded">
-</div>
-
-</div> <!-- container //  -->
+<section class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 page-title mb-0">Brands</h1>
+    <a href="{% url 'store' %}" class="btn btn-outline-primary btn-sm">All products</a>
+  </div>
+  <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-4 g-3">
+    {% for brand in brands %}
+    <div class="col"><a href="{{ brand.get_url }}" class="card product-card tile-card text-decoration-none">
+      <div class="img-wrap">{% include "includes/image.html" with src=brand.image_url alt=brand.brand_name %}</div>
+      <div class="card-body text-center fw-semibold text-body">{{ brand.brand_name }}</div>
+    </a></div>
+    {% empty %}<p class="text-muted">No brands yet.</p>{% endfor %}
+  </div>
 </section>
-<!-- ========================= SECTION MAIN END// ========================= -->
-
-<!-- ========================= SECTION  ========================= -->
-<section class="section-name padding-y-sm">
-	<div class="container">
-		
-		<header class="section-heading">
-			<a href="{% url 'store' %}" class="btn btn-outline-primary float-right">See all Products</a>
-			<h3 class="section-title">Brands</h3>
-</header><!-- sect-heading -->
-
-
-<div class="row">
-	{% for brand in brands %}
-	<div class="col-md-3">
-		<div class="card card-product-grid">
-			<a href="{% url 'products_by_brand' brand.slug %}" class="img-wrap">  <img src="{{brand.image.url}}"> </a>
-			<figcaption class="info-wrap">
-				<b>
-					<p>
-
-						<a href="{% url 'products_by_brand' brand.slug %}" class="title text-center">  {{brand.brand_name}} </a>
-					</p>
-
-				</b>				
-			</figcaption>
-			
-		</div>
-	</div> 
-	{% endfor %}
-</div> <!-- row.// -->
-
-</div><!-- container // -->
-</section>
-<!-- ========================= SECTION  END// ========================= -->
-
-
 {% endblock content %}
-
-

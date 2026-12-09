@@ -7,7 +7,7 @@
 
             <div class="col-md-6">
                 
-                <table class="table bg-white w-50 ">
+                <div class="table-responsive"><table class="table bg-white w-50 ">
                 <thead class="bg-info">
                     <tr class="text-white">
                         <th scope="col">Sizes</th>
@@ -40,18 +40,18 @@
                                     </div>
                                     <div class="modal-footer">
                                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                        <a href="{% url "delete_size" i.id %}" class="btn btn-danger">Delete</a>
+                                        <a href="{% url "delete_size" i.id %}" data-post class="btn btn-danger">Delete</a>
                                     </div>
                                 </div>
                             </div>
                         </tr>
                         {% endfor %}
                     </tbody>
-                </table>
+                </table></div>
             </div>
             <div class="col-md-6">
 
-                <table class="table bg-white w-100 ">
+                <div class="table-responsive"><table class="table bg-white w-100 ">
                     <thead class="bg-info">
                         <tr class="text-white">
                             <th scope="col">Color Name</th>
@@ -88,14 +88,14 @@
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                                <a href="{% url 'delete_color' c.id %}" class="btn btn-danger">Delete</a>
+                                <a href="{% url 'delete_color' c.id %}" data-post class="btn btn-danger">Delete</a>
                             </div>
                         </div>
                     </div>
                 </tr>
                 {% endfor %}
             </tbody>
-        </table>
+        </table></div>
     </div>
 </div>
     

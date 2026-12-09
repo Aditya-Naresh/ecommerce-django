@@ -1,0 +1,1 @@
+<span class="rating-star" title="{{ value|floatformat:1 }} out of 5">{% for s in stars %}<i class="fa-{% if s == 'empty' %}regular fa-star{% elif s == 'half' %}solid fa-star-half-stroke{% else %}solid fa-star{% endif %}"></i>{% endfor %}{% if count is not None %}<span class="text-muted small ms-1">({{ count }})</span>{% endif %}</span>

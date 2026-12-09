@@ -1,63 +1,58 @@
 from django.contrib import admin
-from .models import *
-import admin_thumbnails
-# Register your models here.
+
+from .models import Brand, Color, Images, Product, ReviewRating, Size, Variation
 
 
-
-# Brand
+@admin.register(Brand)
 class BrandAdmin(admin.ModelAdmin):
-    prepopulated_fields = {'slug' : ('brand_name',)}
-    list_display = ('brand_name', 'slug')
-
-admin.site.register(Brand, BrandAdmin)
+    prepopulated_fields = {"slug": ("brand_name",)}
+    list_display = ("brand_name", "slug")
 
 
-
-@admin_thumbnails.thumbnail('image')
 class ProductImageInline(admin.TabularInline):
     model = Images
-    readonly_fields = ('id',)
+    readonly_fields = ("id", "image_tag")
     extra = 1
-
 
 
 class ProductVariantsInline(admin.TabularInline):
     model = Variation
-    readonly_fields = ('image_tag',)
+    readonly_fields = ("image_tag", "discounted_price")
+    exclude = ("slug",)
     extra = 1
     show_change_link = True
 
 
-
-@admin_thumbnails.thumbnail('image')
-class ImagesAdmin(admin.ModelAdmin):
-    list_display = ['image','title','image_thumbnail', 'id']
-
+@admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ('product_name', 'category', 'brand', 'modified_date', 'is_available')
-    list_filter = ['category']
-    readonly_fields = ('image_tag',)
-    inlines = [ProductImageInline,ProductVariantsInline]
-
-    prepopulated_fields = {'slug' : ('product_name',)}
-admin.site.register(Product, ProductAdmin)
-
+    list_display = ("product_name", "category", "brand", "modified_date", "is_available", "is_featured")
+    list_filter = ["category", "brand", "is_available", "is_featured"]
+    search_fields = ["product_name"]
+    readonly_fields = ("image_tag",)
+    inlines = [ProductImageInline, ProductVariantsInline]
+    prepopulated_fields = {"slug": ("product_name",)}
 
 
+@admin.register(Images)
+class ImagesAdmin(admin.ModelAdmin):
+    list_display = ["id", "title", "product", "image_tag"]
 
+
+@admin.register(Color)
 class ColorAdmin(admin.ModelAdmin):
-    list_display = ['name','code','color_tag']
+    list_display = ["name", "code", "color_tag"]
 
+
+@admin.register(Size)
 class SizeAdmin(admin.ModelAdmin):
-    list_display = ['name', 'id']
+    list_display = ["name", "id"]
 
 
-class VariantsAdmin(admin.ModelAdmin):
-    list_display = ['title','product','color','size','price','quantity','image_tag']
+@admin.register(Variation)
+class VariationAdmin(admin.ModelAdmin):
+    list_display = ["product", "color", "size", "price", "discounted_price", "quantity", "is_active"]
+    list_filter = ["is_active", "color", "size"]
+    readonly_fields = ("discounted_price", "image_tag")
+
 
 admin.site.register(ReviewRating)
-
-admin.site.register(Images,ImagesAdmin)
-admin.site.register(Color,ColorAdmin)
-admin.site.register(Size,SizeAdmin)

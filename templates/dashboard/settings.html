@@ -1,0 +1,43 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}Settings{% endblock %}
+{% block panel %}
+<div class="card mb-4">
+  <div class="card-header bg-white"><strong>E-mail notifications</strong></div>
+  <div class="card-body">
+    <form method="post" action="{% url 'account_settings' %}">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="form-check form-switch mb-3">
+        {{ field }}
+        <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        <div class="form-text">{{ field.help_text }}</div>
+      </div>
+      {% endfor %}
+      <p class="small text-muted">Account e-mails (verification, password reset) are always sent.</p>
+      <button type="submit" class="btn btn-primary">Save settings</button>
+    </form>
+  </div>
+</div>
+
+<div class="card border border-danger-subtle">
+  <div class="card-header bg-white text-danger"><strong>Delete account</strong></div>
+  <div class="card-body">
+    <p class="small">This permanently deletes your account, profile, addresses, wishlist and cart. Your past orders are kept for our records but are no longer linked to you.</p>
+    <form method="post" action="{% url 'delete_account' %}" novalidate style="max-width: 480px;"
+          onsubmit="return confirm('Permanently delete your account? This cannot be undone.');">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ delete_form.password.id_for_label }}">{{ delete_form.password.label }}</label>
+        {{ delete_form.password }}
+        {% for e in delete_form.password.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="form-check mb-3">
+        <input type="checkbox" class="form-check-input" name="confirm" id="{{ delete_form.confirm.id_for_label }}" required>
+        <label class="form-check-label" for="{{ delete_form.confirm.id_for_label }}">{{ delete_form.confirm.label }}</label>
+        {% for e in delete_form.confirm.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+      </div>
+      <button type="submit" class="btn btn-outline-danger">Delete my account</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

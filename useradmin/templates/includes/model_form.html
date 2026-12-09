@@ -1,0 +1,30 @@
+<div class="container-fluid">
+  <div class="card shadow mb-4 mx-auto" style="max-width: 760px;">
+    <div class="card-header py-3 d-flex align-items-center justify-content-between">
+      <h5 class="m-0 font-weight-bold text-primary">{% if title == "Shop settings" %}{{ title }}{% elif object %}Edit {{ title }}{% else %}Add {{ title }}{% endif %}</h5>
+      <a href="javascript:history.back()" class="btn btn-sm btn-light"><i class="fas fa-arrow-left"></i> Back</a>
+    </div>
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        <div class="form-row">
+        {% for field in form %}
+          <div class="form-group {% if field.field.widget.input_type == 'checkbox' %}col-12 form-check ml-2{% else %}col-md-6{% endif %}">
+            {% if field.field.widget.input_type == 'checkbox' %}
+              {{ field }} <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {% else %}
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+            {% endif %}
+            {% if field.help_text %}<small class="form-text text-muted">{{ field.help_text }}</small>{% endif %}
+            {% for error in field.errors %}<div class="small text-danger">{{ error }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        </div>
+        <button type="submit" class="btn btn-success btn-block">Save</button>
+      </form>
+      {{ extra }}
+    </div>
+  </div>
+</div>

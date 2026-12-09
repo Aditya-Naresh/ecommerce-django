@@ -55,9 +55,6 @@ jobs:
       SECRET_KEY: ci-only-not-a-real-secret-key-0123456789abcdef0123456789abcdef
       DEBUG: "False"
       DB_URL: postgres://ci:ci@localhost:5432/ci
-      CLOUDINARY_CLOUD_NAME: ci
-      CLOUDINARY_API_KEY: ci
-      CLOUDINARY_API_SECRET: ci
       EMAIL_HOST: localhost
       EMAIL_PORT: "25"
       EMAIL_HOST_USER: ci
@@ -84,9 +81,6 @@ jobs:
       SECRET_KEY: ci-only-not-a-real-secret-key-0123456789abcdef0123456789abcdef
       DEBUG: "False"
       DB_URL: postgres://ci:ci@localhost:5432/ci
-      CLOUDINARY_CLOUD_NAME: ci
-      CLOUDINARY_API_KEY: ci
-      CLOUDINARY_API_SECRET: ci
       EMAIL_HOST: localhost
       EMAIL_PORT: "25"
       EMAIL_HOST_USER: ci

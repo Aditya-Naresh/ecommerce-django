@@ -5,7 +5,7 @@
             <!-- Sidebar - Brand -->
             <a class="sidebar-brand d-flex align-items-center justify-content-center" href="{% url "useradmin" %}">
                
-                <div class="sidebar-brand-text mx-3">K-Mart Admin </div>
+                <div class="sidebar-brand-text mx-3">{{ shop.store_name }} Admin </div>
             </a>
 
             <!-- Divider -->
@@ -100,7 +100,15 @@
                 </div>
             </li>
 
-           
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'activity_log' %}"><i class="fas fa-fw fa-history"></i><span>Activity log</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'shop_settings' %}"><i class="fas fa-fw fa-cog"></i><span>Shop settings</span></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'home' %}"><i class="fas fa-fw fa-store"></i><span>View store</span></a>
+            </li>
 
             <!-- Divider -->
             <hr class="sidebar-divider d-none d-md-block">

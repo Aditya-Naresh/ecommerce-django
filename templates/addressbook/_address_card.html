@@ -1,0 +1,14 @@
+<div class="card address-card h-100 {% if address.status %}is-default{% endif %}">
+  <div class="card-body small">
+    <div class="fw-semibold mb-1">{{ address.first_name }} {{ address.last_name }}{% if address.status %} <span class="badge text-bg-primary ms-1">Default</span>{% endif %}</div>
+    <div>{{ address.address_line_1 }}{% if address.address_line_2 %}, {{ address.address_line_2 }}{% endif %}</div>
+    <div>{{ address.city }}, {{ address.state }}</div>
+    <div>{{ address.country }} {{ address.pincode|default:"" }}</div>
+    <div class="text-muted mt-1">{{ address.phone }} · {{ address.email }}</div>
+  </div>
+  <div class="card-footer bg-white d-flex gap-2 justify-content-end">
+    {% if not address.status %}<a href="{% url 'make_default_address' address.id %}" data-post class="btn btn-sm btn-outline-primary me-auto">Use this</a>{% endif %}
+    <a href="{% url 'edit_address' address.id %}?next={{ request.path|urlencode }}" class="btn btn-sm btn-light" aria-label="Edit"><i class="fa-regular fa-pen-to-square"></i></a>
+    <a href="{% url 'delete_address' address.id %}" data-post data-confirm="Delete this address?" class="btn btn-sm btn-light text-danger" aria-label="Delete"><i class="fa-regular fa-trash-can"></i></a>
+  </div>
+</div>

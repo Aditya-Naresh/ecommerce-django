@@ -9,9 +9,7 @@
     <meta name="author" content="" />
 
     <title>Admin Dashboard</title>
-     <!-- Chart js -->
-     <script src="https://www.jsdelivr.com/package/npm/chart.js?path=dist"></script>
-     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
 
     <!-- Custom fonts for this template -->
     <link href="{% static 'useradmin/vendor/fontawesome-free/css/all.min.css' %}" rel="stylesheet" type="text/css" />
@@ -30,6 +28,7 @@
         <!-- Main Content -->
         <div id="content">
           {% include 'includes/topbar.html' %}
+          <div class="container-fluid">{% include 'includes/alerts.html' %}</div>
 
           {% block content %}
 
@@ -40,7 +39,7 @@
         <footer class="sticky-footer bg-white">
           <div class="container my-auto">
             <div class="copyright text-center my-auto">
-              <span>Copyright &copy; Your Website 2021</span>
+              <span>Copyright &copy; {{ shop.store_name }} {% now 'Y' %}</span>
             </div>
           </div>
         </footer>
@@ -64,7 +63,7 @@
           <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
           <div class="modal-footer">
             <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
-            <a class="btn btn-primary" href="{% url 'logout' %}">Logout</a>
+            <a class="btn btn-primary" href="{% url 'logout' %}" data-post>Logout</a>
           </div>
         </div>
       </div>
@@ -80,11 +79,7 @@
     <!-- Custom scripts for all pages -->
     <script src="{% static 'useradmin/js/sb-admin-2.min.js' %}"></script>
 
-    <!-- Page level plugins -->
-    <script src="{% static 'useradmin/vendor/chart.js/Chart.min.js' %}"></script>
-
-    <!-- Page level custom scripts -->
-    <script src="{% static 'useradmin/js/demo/chart-area-demo.js' %}"></script>
-    <script src="{% static 'useradmin/js/demo/chart-pie-demo.js' %}"></script>
+    <script src="{% static 'js/post-links.js' %}"></script>
+    {% block scripts %}{% endblock %}
   </body>
 </html>

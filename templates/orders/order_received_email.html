@@ -1,13 +1,9 @@
-{% autoescape off %}
-Hi {{user.first_name}},
+{% autoescape off %}Hi {{ user.first_name }},
 
-Your Order has been received.
+Thank you for your order! We have received it and will let you know when it ships.
 
-Order Number: {{order.order_number}}
+Order number: {{ order.order_number }}
+Total: ${{ order.grand_total|floatformat:2 }}
 
-
-
-
-
-
+View your orders: {{ site_url }}{% url 'my_orders' %}
 {% endautoescape %}

@@ -1,64 +1,44 @@
-from django.shortcuts import render,redirect
-from .models import *
-from .forms import *
-from django.http import HttpResponseRedirect
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
-# Create your views here.
+from core.utils import safe_next_url
 
-def activate(request,address_id):
-    addresses = UserAddressBook.objects.filter(user = request.user)
-    for add in addresses:
-        add.status = False
-        add.save()
-    
-    active_address = UserAddressBook.objects.get(id = address_id)
-    active_address.status = True
-    active_address.save()
-
-    ref = request.META.get('HTTP_REFERER')
-    return HttpResponseRedirect(ref)
+from .forms import UserAddressForm
+from .models import UserAddressBook
 
 
-def add_address(request):
-    referring_url = request.META.get('HTTP_REFERER')
-
-    if request.method == 'POST':
-        form = UserAddressForm(request.POST)
-        ref = request.POST['referring_url']
-
-        if form.is_valid():
-            address = form.save(commit=False)
-            address.user = request.user
-            address.save()
-            return HttpResponseRedirect(ref)
-    form = UserAddressForm()
-    context = {
-        'form':form,
-        'referring_url' : referring_url
-
-    }
-    return render(request, 'addressbook/addressform.html',context)
+def _back(request):
+    return safe_next_url(request, request.POST.get("next") or request.GET.get("next"), "addressbook")
 
 
-
-def edit_address(request, address_id):
-    address = UserAddressBook.objects.get(id = address_id, user= request.user)
-    referring_url = request.META.get('HTTP_REFERER')
-    if request.method == 'POST':
-        ref = request.POST['referring_url']
-        form = UserAddressForm(request.POST, instance = address)
-
-        if form.is_valid():
-            form.save()
-
-            return HttpResponseRedirect(ref)
-
-    form = UserAddressForm(instance = address)
+@login_required
+@require_POST
+def make_default(request, address_id):
+    get_object_or_404(UserAddressBook, pk=address_id, user=request.user).make_default()
+    return redirect(_back(request))
 
 
-    context = {
-        'form': form,
-        'referring_url' : referring_url
-    }
-
+@login_required
+def address_form(request, address_id=None):
+    address = get_object_or_404(UserAddressBook, pk=address_id, user=request.user) if address_id else None
+    form = UserAddressForm(request.POST or None, instance=address)
+    if form.is_valid():
+        saved = form.save(commit=False)
+        saved.user = request.user
+        saved.save()
+        if not UserAddressBook.objects.filter(user=request.user, status=True).exists():
+            saved.make_default()
+        messages.success(request, "Address saved.")
+        return redirect(_back(request))
+    context = {"form": form, "address": address, "next": request.GET.get("next", "")}
     return render(request, "addressbook/addressform.html", context)
+
+
+@login_required
+@require_POST
+def delete_address(request, address_id):
+    get_object_or_404(UserAddressBook, pk=address_id, user=request.user).delete()
+    messages.success(request, "Address deleted.")
+    return redirect(_back(request))
