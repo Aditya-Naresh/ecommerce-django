@@ -4,8 +4,6 @@ Run with ``python manage.py test``. The environment variables it needs are liste
 (.github/workflows/ci.yml).
 """
 
-import unittest
-
 from django.test import Client, TestCase
 
 from accounts.models import Account
@@ -47,11 +45,7 @@ class AccessControlTests(TestCase):
         response = self.client.get("/dj-admin/")
         self.assertEqual(response.status_code, 302)
 
-    @unittest.expectedFailure
     def test_anonymous_requests_never_500(self):
-        # Known bug found while adding CI: these views are missing a login check and crash
-        # for anonymous visitors (TypeError: expected a number but got AnonymousUser).
-        # Remove the expectedFailure decorator once they redirect to the login page.
         client = Client(raise_request_exception=False)
         for url in ["/accounts/my_orders/", "/wishlist/", "/orders/place_order/"]:
             with self.subTest(url=url):
